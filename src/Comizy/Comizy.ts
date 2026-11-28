@@ -2,6 +2,8 @@ import {
     Chapter,
     ChapterDetails,
     ContentRating,
+    DUILink,
+    DUISection,
     HomeSection,
     HomeSectionType,
     PagedResults,
@@ -31,7 +33,7 @@ interface ApiItem { url?: string, name?: string, cover?: string }
 interface ApiResponse { success?: boolean, data?: { items?: ApiItem[] } }
 
 export const ComizyInfo: SourceInfo = {
-    version: '1.1.1',
+    version: '1.1.2',
     name: 'Comizy',
     icon: 'icon.png',
     author: 'dave',
@@ -40,7 +42,7 @@ export const ComizyInfo: SourceInfo = {
     websiteBaseURL: BASE,
     language: 'English',
     sourceTags: [],
-    intents: SourceIntents.HOMEPAGE_SECTIONS | SourceIntents.MANGA_CHAPTERS,
+    intents: SourceIntents.HOMEPAGE_SECTIONS | SourceIntents.MANGA_CHAPTERS | SourceIntents.SETTINGS_UI,
 }
 
 class MainInterceptor implements SourceInterceptor {
@@ -59,6 +61,17 @@ export class Comizy extends Source {
         requestTimeout: 20000,
         interceptor: new MainInterceptor(),
     })
+
+    override async getSourceMenu(): Promise<DUISection> {
+        return App.createDUISection({
+            id: 'about',
+            header: 'About',
+            isHidden: false,
+            rows: async (): Promise<DUILink[]> => [
+                App.createDUILink({ id: 'website', label: 'Visit Website', value: BASE }),
+            ],
+        })
+    }
 
     override getMangaShareUrl(mangaId: string): string {
         return mangaId

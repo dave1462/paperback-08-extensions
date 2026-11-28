@@ -2,6 +2,8 @@ import {
     Chapter,
     ChapterDetails,
     ContentRating,
+    DUILink,
+    DUISection,
     HomeSection,
     HomeSectionType,
     PagedResults,
@@ -45,7 +47,7 @@ function parseMgekoDate(raw: string | undefined): Date {
 }
 
 export const MangaGekoInfo: SourceInfo = {
-    version: '1.0.2',
+    version: '1.0.3',
     name: 'MangaGeko',
     icon: 'icon.png',
     author: 'dave',
@@ -54,7 +56,7 @@ export const MangaGekoInfo: SourceInfo = {
     websiteBaseURL: BASE,
     language: 'English',
     sourceTags: [],
-    intents: SourceIntents.HOMEPAGE_SECTIONS | SourceIntents.MANGA_CHAPTERS,
+    intents: SourceIntents.HOMEPAGE_SECTIONS | SourceIntents.MANGA_CHAPTERS | SourceIntents.SETTINGS_UI,
 }
 
 class MainInterceptor implements SourceInterceptor {
@@ -77,6 +79,17 @@ export class MangaGeko extends Source {
         requestTimeout: 20000,
         interceptor: new MainInterceptor(),
     })
+
+    override async getSourceMenu(): Promise<DUISection> {
+        return App.createDUISection({
+            id: 'about',
+            header: 'About',
+            isHidden: false,
+            rows: async (): Promise<DUILink[]> => [
+                App.createDUILink({ id: 'website', label: 'Visit Website', value: BASE }),
+            ],
+        })
+    }
 
     override getMangaShareUrl(mangaId: string): string {
         return mangaId

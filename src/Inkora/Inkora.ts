@@ -2,6 +2,8 @@ import {
     Chapter,
     ChapterDetails,
     ContentRating,
+    DUILink,
+    DUISection,
     HomeSection,
     HomeSectionType,
     PagedResults,
@@ -22,7 +24,7 @@ const API = 'https://api.spacely.tech/manhwa/index'
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15'
 
 export const InkoraInfo: SourceInfo = {
-    version: '1.0.1',
+    version: '1.0.2',
     name: 'Inkora',
     icon: 'icon.png',
     author: 'dave',
@@ -31,7 +33,7 @@ export const InkoraInfo: SourceInfo = {
     websiteBaseURL: BASE,
     language: 'English',
     sourceTags: [],
-    intents: SourceIntents.HOMEPAGE_SECTIONS | SourceIntents.MANGA_CHAPTERS,
+    intents: SourceIntents.HOMEPAGE_SECTIONS | SourceIntents.MANGA_CHAPTERS | SourceIntents.SETTINGS_UI,
 }
 
 class MainInterceptor implements SourceInterceptor {
@@ -64,6 +66,17 @@ export class Inkora extends Source {
         requestTimeout: 20000,
         interceptor: new MainInterceptor(),
     })
+
+    override async getSourceMenu(): Promise<DUISection> {
+        return App.createDUISection({
+            id: 'about',
+            header: 'About',
+            isHidden: false,
+            rows: async (): Promise<DUILink[]> => [
+                App.createDUILink({ id: 'website', label: 'Visit Website', value: BASE }),
+            ],
+        })
+    }
 
     override getMangaShareUrl(mangaId: string): string {
         return `${BASE}/title/${mangaId}`
