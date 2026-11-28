@@ -20,12 +20,15 @@ import {
 import { CheerioAPI } from 'cheerio'
 
 // natomanga.com is the modern-layout MangaBox (manganato family): listings and
-// details are scraped, the chapter list comes from a JSON API.
+// details are scraped, the chapter list comes from a JSON API. The site now sits
+// behind a Cloudflare challenge, so the source declares CLOUDFLARE_BYPASS_REQUIRED
+// and does NOT force a custom User-Agent -- the stored cf_clearance cookie is tied
+// to the UA that solved the challenge in Paperback's WebView, so requests must use
+// that same (app-default) UA or Cloudflare rejects them.
 const BASE = 'https://www.natomanga.com'
-const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15'
 
 export const NatoMangaInfo: SourceInfo = {
-    version: '1.0.2',
+    version: '1.0.3',
     name: 'NatoManga',
     icon: 'icon.png',
     author: 'dave',
@@ -34,12 +37,12 @@ export const NatoMangaInfo: SourceInfo = {
     websiteBaseURL: BASE,
     language: 'English',
     sourceTags: [],
-    intents: SourceIntents.HOMEPAGE_SECTIONS | SourceIntents.MANGA_CHAPTERS | SourceIntents.SETTINGS_UI,
+    intents: SourceIntents.HOMEPAGE_SECTIONS | SourceIntents.MANGA_CHAPTERS | SourceIntents.SETTINGS_UI | SourceIntents.CLOUDFLARE_BYPASS_REQUIRED,
 }
 
 class MainInterceptor implements SourceInterceptor {
     async interceptRequest(request: Request): Promise<Request> {
-        request.headers = { ...(request.headers ?? {}), 'Referer': `${BASE}/`, 'User-Agent': UA }
+        request.headers = { ...(request.headers ?? {}), 'Referer': `${BASE}/` }
         return request
     }
     async interceptResponse(response: Response): Promise<Response> {
@@ -56,6 +59,10 @@ export class NatoManga extends Source {
         requestTimeout: 20000,
         interceptor: new MainInterceptor(),
     })
+
+    override async getCloudflareBypassRequestAsync(): Promise<Request> {
+        return App.createRequest({ url: BASE, method: 'GET' })
+    }
 
     override async getSourceMenu(): Promise<DUISection> {
         return App.createDUISection({
